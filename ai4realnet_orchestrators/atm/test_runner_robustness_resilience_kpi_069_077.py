@@ -506,7 +506,7 @@ class ATMRobustnessTestRunner(TestRunner):
         penalties = env_reward_constants()
         worst_per_step = abs(penalties["restricted_area"]) + abs(penalties["aircraft"])
         worst_case_reward_magnitude = float(
-            worst_per_step * self.N_AIRCRAFT * total_steps_unperturbed
+            worst_per_step * self.N_AIRCRAFT * self.N_EPISODES
         )
         reward_scale = max(abs(total_reward_unperturbed), worst_case_reward_magnitude)
 
