@@ -11,7 +11,7 @@ from scipy.signal import find_peaks
 # comparable. What counts as an "action" necessarily differs -- see
 # get_reward_per_action_single_ep() below.
 REWARD_PER_ACTION_TARGET_RATIO = 0.90
-ACTION_CHANGE_THRESHOLD = 0.05  # KPI-FF-070, 0.05*D_HEADING ~ 2 degrees and 0.05*D_SPEED ~ 0.33 m/s
+ACTION_CHANGE_THRESHOLD = 0.05  # KPI-FF-070 and KPI-VF-073, 0.05*D_HEADING ~ 2 degrees and 0.05*D_SPEED ~ 0.33 m/s
 
 
 class metrics:
@@ -689,7 +689,7 @@ class metrics:
         succesful_perturb_prop = [
             self.compute_perturb_prop_single_ep(
                 perturbations[i],
-                np.not_equal(actions[i], actions_unperturbed[i]).any(axis=1)
+                (np.abs(np.asarray(actions[i]) - actions_unperturbed[i]) > ACTION_CHANGE_THRESHOLD).any(axis=1)
             )
             for i in range(len(perturbations))
         ]
