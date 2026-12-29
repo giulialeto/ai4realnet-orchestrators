@@ -718,6 +718,10 @@ class metrics:
         hi = mean_perturb + std_perturb
         # Identify significant perturbations
         perturbed_signif = (perturbation < lo) + (perturbation > hi)
+        # Option A, any non-zero perturbation:
+        # perturbed_signif = np.asarray(perturbation) != 0
+        # Option B, mean +/- std test without the zeros:
+        # perturbed_signif = ((perturbation < lo) + (perturbation > hi)) & (np.asarray(perturbation) != 0)
         # Compute proportion for each feature
         perturb_prop = perturbed_signif[acts_changed].sum(axis=0) / perturbed_signif.sum(axis=0)
         perturb_prop[np.isnan(perturb_prop)] = 0
