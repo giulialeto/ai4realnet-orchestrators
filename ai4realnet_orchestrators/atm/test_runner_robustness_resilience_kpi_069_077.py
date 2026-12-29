@@ -526,7 +526,7 @@ class ATMRobustnessTestRunner(TestRunner):
                            if reward_scale > 0 else 0.0)
 
             n_total = m.metrics_robustness["n_steps_with_act"].sum()
-            action_freq = n_changed_total / n_total if n_total > 0 else 0
+            action_freq = m.n_significant_changes / n_total if n_total > 0 else 0
 
             if "area_per_1000_steps" in m.metrics_resilience.columns:
                 area = m.metrics_resilience["area_per_1000_steps"].values[0]

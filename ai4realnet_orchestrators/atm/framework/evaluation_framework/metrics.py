@@ -11,6 +11,7 @@ from scipy.signal import find_peaks
 # comparable. What counts as an "action" necessarily differs -- see
 # get_reward_per_action_single_ep() below.
 REWARD_PER_ACTION_TARGET_RATIO = 0.90
+ACTION_CHANGE_THRESHOLD = 0.05  # KPI-FF-070, 0.05*D_HEADING ~ 2 degrees and 0.05*D_SPEED ~ 0.33 m/s
 
 
 class metrics:
@@ -102,6 +103,7 @@ class metrics:
         cols_resilience = ["episode", "degradation_time", "restoration_time", "min_reward", "max_reward", "n_steps", "area", "n_degr_states"]
             
         self.cos_similarity_all = []
+        self.n_significant_changes = 0
         self.euclidean_dist_all = []
         
         for ep in range(len(obs_perturb)):
@@ -119,6 +121,8 @@ class metrics:
             # compute robustness metrics and similarity in observation
             cos_similarity, euclidean_dist, actions_changed, similarity_score, n_actions = self.get_robustness_metrics_single_ep(obs_unperturb[ep], obs_perturb[ep], actions_unperturbed[ep], actions_perturbed[ep], do_nothing_action)
             r = [x for x in rewards_perturbed[ep] if not isna(x)]
+            diff = np.abs(np.asarray(actions_perturbed[ep]) - np.asarray(actions_unperturbed[ep]))
+            self.n_significant_changes += int((diff.max(axis=1) > ACTION_CHANGE_THRESHOLD).sum())
             # ---- KPI-RF-078: reward per action (perturbed rollout) ----
             perf_p = (performance_perturbed[ep]
                       if performance_perturbed is not None and ep < len(performance_perturbed) else None)
