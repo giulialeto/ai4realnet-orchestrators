@@ -630,7 +630,7 @@ class metrics:
             # Never recovered within the episode; censor at its end.
             restoration_time = min_len - widest
 
-        area = float(trapezoid(gap))
+        area = float(trapezoid(np.maximum(gap, 0)))  # count only time behind
 
         return (
             [degradation_time],
