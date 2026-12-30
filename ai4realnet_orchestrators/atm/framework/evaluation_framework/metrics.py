@@ -404,18 +404,18 @@ class metrics:
         actions_changed = 0
         similarity_score = 0
         n_actions = 0
+        # KPI-SF-077: compare until both episodes have ended, holding the shorter one's last observation
+        for step in range(max(len(obs_unperturb), len(obs_perturb))):
+            obs_orig = obs_unperturb[min(step, len(obs_unperturb) - 1)]
+            obs_ = obs_perturb[min(step, len(obs_perturb) - 1)]
+            cos_similarity.append(np.dot(obs_orig, obs_) / (np.linalg.norm(obs_orig) * np.linalg.norm(obs_)))
+            euclidean_dist.append(np.linalg.norm(obs_orig - obs_))
+
         for step, act in enumerate(actions_perturbed):
             # Check if a non-baseline action was performed
             act_performed = (act != do_nothing_action).any()
             if act_performed:
                 n_actions += 1
-
-            # Compute observation similarity metrics
-            if step < len(obs_unperturb):
-                obs_orig = obs_unperturb[step]
-                obs_ = obs_perturb[step]
-                cos_similarity.append(np.dot(obs_orig, obs_) / (np.linalg.norm(obs_orig) * np.linalg.norm(obs_)))
-                euclidean_dist.append(np.linalg.norm(obs_orig - obs_))
 
             # Count changed actions and accumulate similarity score
             if (act != actions_unperturbed[step]).any():
