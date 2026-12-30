@@ -620,7 +620,8 @@ class metrics:
         onset = int(positive[0])
         widest = int(np.argmax(gap))
 
-        degradation_time = widest - onset + 1
+        flown = gap[:n_steps_perturbed]  # up to where the perturbed episode ended
+        degradation_time = int(np.argmax(flown)) - onset + 1 if flown.max() > 0 else 0
 
         closed = np.flatnonzero(gap[widest:] <= 0)
         if len(closed) > 0:
