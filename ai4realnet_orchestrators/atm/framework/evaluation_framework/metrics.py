@@ -624,12 +624,17 @@ class metrics:
         flown = gap[:n_steps_perturbed]  # up to where the perturbed episode ended
         degradation_time = int(np.argmax(flown)) - onset + 1 if flown.max() > 0 else 0
 
-        closed = np.flatnonzero(gap[widest:] <= RECOVERY_TOLERANCE)
+        # KPI-RF-076 only: compare until both episodes have ended
+        rf_len = max(len(base), len(pert))
+        rf_gap = 100.0 * (np.pad(base, (0, rf_len - len(base)), mode="edge")
+                          - np.pad(pert, (0, rf_len - len(pert)), mode="edge"))
+        rf_widest = int(np.argmax(rf_gap))
+        closed = np.flatnonzero(rf_gap[rf_widest:] <= RECOVERY_TOLERANCE)
         if len(closed) > 0:
             restoration_time = int(closed[0])
         else:
             # Never recovered within the episode; censor at its end.
-            restoration_time = min_len - widest
+            restoration_time = rf_len - rf_widest
 
         area = float(trapezoid(np.maximum(gap, 0)))  # count only time behind
 
