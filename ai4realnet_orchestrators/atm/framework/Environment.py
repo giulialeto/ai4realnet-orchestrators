@@ -65,8 +65,8 @@ class BlueSkyGymEnvironment:
     # ------------------------------------------------------------------
 
     def reset(self, seed=None):
-        obs, _ = self.env.reset(seed=seed)
         np.random.seed(seed)
+        obs, _ = self.env.reset(seed=seed)
         self._current_obs = obs
         if self._keys is None:
             self._keys = sorted(obs.keys())
