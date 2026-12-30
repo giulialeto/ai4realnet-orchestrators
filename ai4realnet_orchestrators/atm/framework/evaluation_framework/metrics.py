@@ -13,6 +13,7 @@ from scipy.signal import find_peaks
 REWARD_PER_ACTION_TARGET_RATIO = 0.90
 ACTION_CHANGE_THRESHOLD = 0.05  # KPI-FF-070 and KPI-VF-073, 0.05*D_HEADING ~ 2 degrees and 0.05*D_SPEED ~ 0.33 m/s
 RECOVERY_TOLERANCE = 1.0  # KPI-RF-076, gap in % of initial distance counted as recovered
+TIME_LIMIT = 200  # KPI-RF-076, max_episode_steps of the env: value if never recovered
 
 
 class metrics:
@@ -584,7 +585,7 @@ class metrics:
             gap(t)           = 100 * (arrived_baseline(t) - arrived_perturbed(t))
             degradation_time = steps from the gap first opening to its widest point
             restoration_time = steps from the widest point until the gap closes again,
-                               censored at the end of the episode when it never does
+                               TIME_LIMIT when it never does
             area             = integral of the gap over the episode
 
         A run that never falls behind the baseline scores zero on all of them, which is
@@ -633,8 +634,7 @@ class metrics:
         if len(closed) > 0:
             restoration_time = int(closed[0])
         else:
-            # Never recovered within the episode; censor at its end.
-            restoration_time = rf_len - rf_widest
+            restoration_time = TIME_LIMIT  # never recovered
 
         area = float(trapezoid(np.maximum(gap, 0)))  # count only time behind
 
