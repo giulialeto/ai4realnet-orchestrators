@@ -607,9 +607,9 @@ class metrics:
         if len(base) == 0 or n_steps_perturbed == 0:
             return ([0], [0], [0], [0], [0], [0])
 
-        # Compare over the overlap; a perturbed episode that runs longer has already been
-        # penalised through the gap accumulated up to the baseline's end.
-        min_len = min(len(base), n_steps_perturbed)
+        # Compare over the unperturbed episode's length; a longer perturbed run is cut there.
+        pert = np.pad(pert, (0, max(0, len(base) - len(pert))), mode="edge")  # ended early: hold last progress
+        min_len = len(base)
         gap = 100.0 * (base[:min_len] - pert[:min_len])
 
         # No point at which the agent fell behind the baseline.
