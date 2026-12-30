@@ -304,7 +304,9 @@ class metrics:
 
         # Delivered value: trains arrived when available, reward sum otherwise.
         if performance is not None and len(performance) > 0:
-            delivered = float(performance[-1])
+            r = [x for x in rewards if not isna(x)]
+            crashed = bool(r) and r[-1] < -2.5  # final reward includes the -5 penalty
+            delivered = 0.0 if crashed else float(performance[-1])  # KPI-RF-078
         else:
             delivered = total_reward
 
