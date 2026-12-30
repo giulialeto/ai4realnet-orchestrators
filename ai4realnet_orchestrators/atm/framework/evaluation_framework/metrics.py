@@ -12,6 +12,7 @@ from scipy.signal import find_peaks
 # get_reward_per_action_single_ep() below.
 REWARD_PER_ACTION_TARGET_RATIO = 0.90
 ACTION_CHANGE_THRESHOLD = 0.05  # KPI-FF-070 and KPI-VF-073, 0.05*D_HEADING ~ 2 degrees and 0.05*D_SPEED ~ 0.33 m/s
+RECOVERY_TOLERANCE = 1.0  # KPI-RF-076, gap in % of initial distance counted as recovered
 
 
 class metrics:
@@ -623,7 +624,7 @@ class metrics:
         flown = gap[:n_steps_perturbed]  # up to where the perturbed episode ended
         degradation_time = int(np.argmax(flown)) - onset + 1 if flown.max() > 0 else 0
 
-        closed = np.flatnonzero(gap[widest:] <= 0)
+        closed = np.flatnonzero(gap[widest:] <= RECOVERY_TOLERANCE)
         if len(closed) > 0:
             restoration_time = int(closed[0])
         else:
