@@ -208,7 +208,7 @@ KPI_MAPPING = {
     "c466661d-12dc-4d1e-81a4-1db1623e3cc1": {
         "name": "KPI-SF-072: Steps survived with perturbations",
         "metric_key": "n_steps_survived",
-        "description": "Number of timesteps before the episode ends",
+        "description": "Mean absolute difference in episode length vs. unperturbed flights",
     },
     "5cfc7e4d-024b-4dd1-82a5-c3d9bf25ba50": {
         "name": "KPI-VF-073: Vulnerability to perturbation",
@@ -512,7 +512,8 @@ class ATMRobustnessTestRunner(TestRunner):
 
         for m in metrics_dicts:
             vuln = float(np.nan_to_num(m.perturb_vulnerability.mean(), nan=0.0))
-            steps = m.metrics_robustness["n_steps"].mean()
+            clean_steps = np.array([np.sum(~np.isnan(np.asarray(ep, dtype=float))) for ep in unperturbed_data["rewards"]])
+            steps = np.abs(m.metrics_robustness.sort_values("episode")["n_steps"].to_numpy(dtype=float) - clean_steps).mean()
 
             # As in railway: similarity_score is a SUM over changed actions, so divide by
             # the number of changed actions to keep severity = 1 - sim inside [0, 1].
